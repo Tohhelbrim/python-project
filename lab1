@@ -1,0 +1,28 @@
+  # Check if the packet has an IP layer
+    if packet.haslayer(IP):
+        ip_src = packet[IP].src
+        ip_dst = packet[IP].dst
+        protocol = packet[IP].proto
+        
+        # Determine the protocol name
+        proto_name = "Other"
+        if protocol == 6: proto_name = "TCP"
+        elif protocol == 17: proto_name = "UDP"
+
+        print(f"[+] {proto_name} Packet: {ip_src} -> {ip_dst}")
+
+        # If it's TCP, check for potential sensitive ports (like HTTP or FTP)
+        if packet.haslayer(TCP):
+            payload = str(packet[TCP].payload)
+            # Simple check for unencrypted 'user' or 'pass' strings in the data
+            if "user" in payload.lower() or "pass" in payload.lower():
+                print(f"    [!] ALERT: Possible credentials detected in payload!")
+
+def start_sniffing():
+    print("--- Starting Network Sniffer ---")
+    print("--- (Press Ctrl+C to stop) ---")
+    # count=0 means it will sniff forever until stopped
+    sniff(prn=process_packet, store=False)
+
+if __name__ == "__main__":
+    start_sniffing()
